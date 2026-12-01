@@ -24,6 +24,15 @@ from lib.cep_classifier import assemble_cep_grouped
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
+def vol12m(am: dict | None):
+    """월평균(최근 12개월) — ads_metrics.volume_total(최근 12개월 합) / 12. volume_total 이 없을 때만 volume_avg(최근 3개월 평균)."""
+    am = am or {}
+    t = am.get("volume_total")
+    if t is not None:
+        return t / 12
+    return am.get("volume_avg")
+
+
 def _compute_hubs(rels: list, communities: dict) -> list[str]:
     """degree 상위 · 각 클러스터 대표 노드."""
     degree = Counter()
@@ -94,12 +103,13 @@ def prepare(category: str, gl: str, api_key: str) -> dict:
     info_list, cost_ki = keyword_info.fetch_all(client, all_kws, gl=gl, data_type="all")
     info_by_kw = keyword_info.index_by_keyword(info_list)
 
-    # volume은 keyword_info에서
+    # volume은 keyword_info에서 · 월평균(최근 12개월) = ads_metrics.volume_total / 12
+    # (volume_avg 는 최근 3개월 평균 — 클러스터 정렬·합·노드 크기에 쓰면 계절 키워드가 작게 잡힌다 · volume_total 이 없을 때만 대신 쓴다)
     kw2vol = {}
     for kw in all_kws:
         info = info_by_kw.get(kw, {}) or {}
         ads = info.get("ads_metrics") or {}
-        kw2vol[kw] = int(ads.get("volume_avg") or 0)
+        kw2vol[kw] = int(round(vol12m(ads) or 0))
 
     # 3. 파생 필드
     hub_keywords = _compute_hubs(rels, communities)
@@ -138,6 +148,7 @@ def prepare(category: str, gl: str, api_key: str) -> dict:
             "gl": gl,
             "total_credits": cost_cf + cost_ki,
             "total_nodes": len(all_kws),
+            "volume_basis": "12m",           # node.volume = 월평균(최근 12개월) — 템플릿 라벨이 이 값을 따른다
             "generated_at": datetime.now(timezone.utc).isoformat(),
         },
     }

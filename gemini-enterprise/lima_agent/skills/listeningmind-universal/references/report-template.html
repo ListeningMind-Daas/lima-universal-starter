@@ -24,7 +24,7 @@
   color-scheme: light;
   --paper:#fcfcfb; --card:#ffffff; --ink:#0b0b0b; --ink2:#52514e; --ink3:#8a887f;
   --line:#e7e6e0; --accent:#2a78d6; --accent-soft:#eaf2fc;
-  --s-1:#2a78d6; --s-2:#eb6834; --s-3:#1baf7a;
+  --s-1:#2563eb; --s-2:#0d9488; --s-3:#d97706; --s-4:#db2777; --s-5:#65a30d; --s-6:#0891b2;
   --warn-bg:#faf6ec; --warn-bd:#e3d9b8;
 }
 @media (prefers-color-scheme: dark){
@@ -32,7 +32,7 @@
     color-scheme: dark;
     --paper:#161615; --card:#1e1e1c; --ink:#ffffff; --ink2:#c3c2b7; --ink3:#8f8e85;
     --line:#33332f; --accent:#3987e5; --accent-soft:#1c2a3d;
-    --s-1:#3987e5; --s-2:#d95926; --s-3:#199e70;
+    --s-1:#3575fe; --s-2:#0d9488; --s-3:#c06500; --s-4:#de2b79; --s-5:#579400; --s-6:#008eaf;
     --warn-bg:#26231a; --warn-bd:#4a4430;
   }
 }
@@ -40,7 +40,7 @@
   color-scheme: dark;
   --paper:#161615; --card:#1e1e1c; --ink:#ffffff; --ink2:#c3c2b7; --ink3:#8f8e85;
   --line:#33332f; --accent:#3987e5; --accent-soft:#1c2a3d;
-  --s-1:#3987e5; --s-2:#d95926; --s-3:#199e70;
+  --s-1:#3575fe; --s-2:#0d9488; --s-3:#c06500; --s-4:#de2b79; --s-5:#579400; --s-6:#008eaf;
   --warn-bg:#26231a; --warn-bd:#4a4430;
 }
 body{background:var(--paper);color:var(--ink);
@@ -156,7 +156,7 @@ tr.group.g-risk td{color:var(--s-2);}
 
   <!-- SECTION:tam -->
   <div class="card">
-    <div class="shead"><span class="no">{{NO}}</span><h2>시장 규모·세그먼트 구성(TAM)</h2><span class="badge b-derived">DERIVED</span><span class="hint">카테고리 리포트 · keyword_info 합산(노이즈·동의어 dedup 후)</span></div>
+    <div class="shead"><span class="no">{{NO}}</span><h2>검색 수요 규모·세그먼트 구성(TAM)</h2><span class="badge b-derived">DERIVED</span><span class="hint">카테고리 리포트 · keyword_info 합산(노이즈·동의어 dedup 후)</span></div>
     <p class="sub">{{TAM_SUB}}</p>
     <div class="bar-rows">
       <div class="bar-row head"><span></span><span>세그먼트 검색량(월평균)</span><span style="text-align:right;">구성비</span><span style="text-align:right;">YoY</span></div>
@@ -219,7 +219,7 @@ tr.group.g-risk td{color:var(--s-2);}
   <!-- SECTION:backlog -->
   <div class="card">
     <div class="shead"><span class="no">{{NO}}</span><h2>기회 백로그(Opportunity Backlog){{BACKLOG_OWNER_SUFFIX}}</h2><span class="badge b-derived">DERIVED</span><span class="hint">{{BACKLOG_HINT}} 통합 · 의사결정 지원 참고용</span></div>
-    <p class="sub">임팩트 스케일(근거 쿼리군 연환산 검색량): <span class="sc sc-l">L</span>10만+/년 · <span class="sc sc-m">M</span>1만~10만 · <span class="sc sc-s">S</span>1만 미만</p>
+    <p class="sub">임팩트 스케일(근거 쿼리군 월평균 검색량): <span class="sc sc-l">L</span>월 1만+ · <span class="sc sc-m">M</span>1천~1만 · <span class="sc sc-s">S</span>1천 미만</p>
     <table>
       <thead><tr><th>기회</th><th>근거 (측정)</th><th>제안 액션</th></tr></thead>
       <tbody>

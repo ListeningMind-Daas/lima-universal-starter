@@ -1,4 +1,4 @@
-# lima-universal 스타터 패키지 v1.5.1
+# lima-universal 스타터 패키지 v1.5.2
 
 ListeningMind DaaS 검색 행동 데이터 기반 **마켓 인텔리전스 에이전트 워크스페이스**입니다.
 산업 무관 표준 스킬(listeningmind-universal)과 오케스트레이터(lima-agents)로 구성되어
@@ -103,6 +103,15 @@ python3 ../lima-agents/scripts/check_lexicon.py file ../../../99_Scratch/sample.
 
 ## 변경 이력
 
+- **v1.5.2 (2026-12-01)** — 검색량 월평균 기준 수정 · 리포트 색 · 명세 비교 종료 코드
+  - **검색량 월평균을 최근 12개월 기준으로** — 클러스터 탐색기 · B-1 세그먼트 리포트 · 수요 수집(`collect_demand.py`)이 순위 · 합 · 문턱에
+    `ads_metrics.volume_avg`(최근 3개월 평균)를 쓰던 것을 `volume_total`(최근 12개월 합) ÷ 12로 바꿨다. 3개월 평균은 측정 시점에 따라
+    계절 품목을 작게 잡아 순위가 뒤집혔다. `volume_total`이 없는 옛 저장본만 3개월 평균으로 대신하고, 탐색기는 어느 기준인지 라벨에 적는다
+    (탐색기 상세 화면은 12개월 기준일 때 «최근 3개월 평균 검색량»을 한 줄 더 보이고, 채널 분포 제목에 «최근 3개월 평균»을 적는다 · 검색결과 블록 이름 «일반 결과» → «자연 검색 결과»)
+  - **백로그 임팩트 배지를 월평균 기준으로** — L 월 1만+ · M 1천~1만 · S 1천 미만(예전 연환산 기준을 대신한다)
+  - **리포트 시리즈 색 6색** — 보고서 템플릿 · 예시 리포트 · CEP 리포트가 시리즈 색을 3색에서 6색으로 늘리고, 기존 1~3번 색값도 새 팔레트로 바꿨다
+  - **`spec.py diff`** — 판 번호만 바뀌고 경로 · 파라미터 · 필수 · 단가가 같으면 통과(0), 운영 명세를 받지 못하면(`diff` · `pin`) 차이(1)가 아니라 비교 실패(2)
+  - **문서** — 결정 구조 여섯 층이 분석의 «토픽 층»이고 세그먼트 리포트의 주인공임을 적었다 · 리포트 섹션 «시장 규모»를 «검색 수요 규모»로 · `lm-chart` 0.2.4
 - **v1.5.1 (2026-11-27)** — 운영 API v1.0.29 반영(새 엔드포인트 2개 · serp 단가 · 월별 검색량 배치)
   - **새 엔드포인트** — `POST /serp/live`(요청 시점 SERP 실시간 수집 · 응답 형식은 `/serp`와 같음 · 키워드당 30 · 수십 초~수 분 · 래퍼 `serp.fetch_live()`는 재시도하지 않는다)와
     `POST /keyword_info/status`(검색량 데이터의 기준월 · 무료 · 래퍼 `keyword_info.fetch_status()`). 커넥터 명세·개요 표·견적 도구(`credit_estimate.py`)에 등록
@@ -199,4 +208,4 @@ python3 ../lima-agents/scripts/check_lexicon.py file ../../../99_Scratch/sample.
   ③ 워크스페이스 골격(00_Context 온보딩 · 90_Output · 99_Scratch) + 운영 규칙 정본(CLAUDE.md)
 
 ---
-v1.5.1 · Ascent AI · 문의: ListeningMind DaaS 담당자
+v1.5.2 · Ascent AI · 문의: ListeningMind DaaS 담당자

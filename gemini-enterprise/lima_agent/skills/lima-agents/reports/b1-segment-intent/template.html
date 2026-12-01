@@ -131,7 +131,7 @@ function renderKpis(data) {
     <div class="kpi rose"><div class="lab">지배 성별</div><div class="val">${topGender ? topGender.label : '-'}</div><div class="sub">${topGender ? topGender.share_pct + '%' : ''}</div></div>
     <div class="kpi teal"><div class="lab">핵심 연령대</div><div class="val">${topAge ? topAge.label : '-'}</div><div class="sub">${topAge ? topAge.share_pct + '%' : ''}</div></div>
     <div class="kpi gold"><div class="lab">태그된 키워드</div><div class="val">${limaFmtNum(data.meta.total_keywords_with_demo)}</div><div class="sub">전체 ${limaFmtNum(data.meta.total_nodes)}건 중</div></div>
-    <div class="kpi violet"><div class="lab">유저특성 태그 볼륨</div><div class="val">${limaFmtNum(totalVol)}</div><div class="sub">월평균 검색량 합계</div></div>
+    <div class="kpi violet"><div class="lab">유저특성 태그 볼륨</div><div class="val">${limaFmtNum(totalVol)}</div><div class="sub">월평균(최근 12개월) 검색량 합계</div></div>
   `;
 }
 

@@ -6,7 +6,7 @@
 
   plan    D1  seed_layer_config.json 검사 — 층별 비율·총수 경고, 예상 크레딧        0크레딧
   expand  D2  시드 검증·연관어(seed_check --dump 재사용) · D3 시드 볼륨 · D4 구조 탐색 · D5 유니크 정리
-  collect D6  유니크 전체 keyword_info(ads_info) — 월평균 + 48개월 월별(키워드당 1)
+  collect D6  유니크 전체 keyword_info(ads_info) — 최근 3개월 평균·12개월 합 + 48개월 월별(키워드당 1)
   build   D7  노이즈·브랜드·중복 제거(같은 월별 계열·구글 공유 변형) → D8 지표 core/demand_metrics.json   0크레딧
   report      core/demand_metrics.json → render_report.py 입력 뼈대(수치 필드만)            0크레딧
   rising  D9  키워드 단위 라이징(최근 3개월 vs 전년 동기) → core/rising.json                0크레딧
@@ -69,6 +69,17 @@ def now() -> str:
 def slug(s: str) -> str:
     """seed_check --dump 파일명 규칙과 같게 — 다르면 저장본을 못 찾아 같은 프로브를 다시 산다."""
     return re.sub(r"[^0-9A-Za-z가-힣]+", "_", s)
+
+
+def vol12m(am: dict | None):
+    """12개월 월평균 — ads_metrics.volume_total(최근 12개월 합) / 12. volume_avg 는 최근 3개월 평균이라
+    순위·합·문턱에 쓰면 계절 품목이 측정 시점에 따라 뒤집힌다. volume_total 이 없는 옛 저장본만 volume_avg 로 대신한다."""
+    am = am or {}
+    t = am.get("volume_total")
+    if t not in (None, ""):
+        return float(t) / 12
+    v = am.get("volume_avg")
+    return float(v) if v not in (None, "") else None
 
 
 def rjson(p: Path):
@@ -280,7 +291,7 @@ def _kw_info(client, kws: list[str], gl: str, data_type: str) -> list[dict]:
 
 
 def _seed_volume(run: Path, cfg: dict, seeds: list[str], a) -> dict:
-    """시드 월평균(ads_metrics) — 저장본에 없는 시드만 잰다(M3 를 나중에 채워도 새 시드만 과금)."""
+    """시드 월평균(최근 12개월 · volume_total/12, 옛 저장본은 volume_avg) — 저장본에 없는 시드만 잰다(M3 를 나중에 채워도 새 시드만 과금)."""
     p = run / "api" / "seed_volume.json"
     d = rjson(p) if p.exists() else {"request": [], "data": [], "total_cost": 0}
     todo = [s for s in seeds if s not in set(d.get("request") or [])]
@@ -294,7 +305,7 @@ def _seed_volume(run: Path, cfg: dict, seeds: list[str], a) -> dict:
         wjson(p, d)
         ledger_add(run, "D3", "keyword_info", {"n": len(todo), "data_type": "ads_metrics"}, cost, raw="api/seed_volume.json")
     joined, _, _ = join_rows(d.get("data") or [], d.get("request") or [])
-    return {k: float(((v.get("ads_metrics") or {}).get("volume_avg")) or 0) for k, v in joined.items() if k in seeds}
+    return {k: (vol12m(v.get("ads_metrics")) or 0.0) for k, v in joined.items() if k in seeds}
 
 
 def _cluster(run: Path, cfg: dict, targets: list[str], a) -> dict:
@@ -471,7 +482,9 @@ def cmd_collect(a) -> int:
         r = {"keyword": q, "response_keyword": (it or {}).get("keyword") or "", "measured": bool(it),
              **{k: meta[q][k] for k in ("source", "layer", "origin", "excluded_reason")},
              "volume_avg": am.get("volume_avg"), "gg_volume_avg": am.get("gg_volume_avg"),
-             "nv_volume_avg": am.get("nv_volume_avg"), "volume_trend": am.get("volume_trend")}
+             "nv_volume_avg": am.get("nv_volume_avg"), "volume_trend": am.get("volume_trend"),
+             "volume_total": am.get("volume_total"), "gg_volume_total": am.get("gg_volume_total"),
+             "nv_volume_total": am.get("nv_volume_total")}
         for mo in months:
             m = mv.get(mo) or {}
             r[f"t_{mo}"], r[f"g_{mo}"], r[f"n_{mo}"] = m.get("total"), m.get("gg"), m.get("nv")
@@ -517,6 +530,9 @@ def cmd_build(a) -> int:
                      "excluded_reason": r["excluded_reason"], "measured": r["measured"] == "True",
                      "volume_avg": num(r["volume_avg"]), "gg_volume_avg": num(r["gg_volume_avg"]),
                      "nv_volume_avg": num(r["nv_volume_avg"]), "is_seed": r["source"] == "seed",
+                     # 문턱·커버리지·상위 목록은 12개월 월평균으로(volume_total 열이 없는 옛 저장본은 volume_avg)
+                     "volume_12m_avg": vol12m({"volume_total": num(r.get("volume_total")),
+                                               "volume_avg": num(r["volume_avg"])}),
                      "is_noise": bool(r["excluded_reason"]) or low in noise_words or bool(nre.search(low)),
                      "brand": brand_of(r["keyword"], brands), "monthly": monthly})
     measured = [r for r in rows if r["measured"]]
@@ -524,7 +540,7 @@ def cmd_build(a) -> int:
     gg = sd.mark_gg_shared([r for r in measured if not r["is_noise"]])
     for r in rows:
         r.setdefault("canonical", r["keyword"]); r.setdefault("is_variant", False); r.setdefault("gg_shared_with", "")
-        r["below_threshold"] = (r["volume_avg"] or 0) < thr and not r["is_seed"]
+        r["below_threshold"] = (r["volume_12m_avg"] or 0) < thr and not r["is_seed"]
         r["counted"] = r["measured"] and not r["is_noise"] and not r["is_variant"] and not r["below_threshold"]
 
     comp = _complete_months(months, a.as_of)
@@ -564,12 +580,13 @@ def cmd_build(a) -> int:
     # keywords_master.csv
     with (run / "keywords_master.csv").open("w", encoding="utf-8-sig", newline="") as f:
         cols = ["keyword", "canonical", "is_variant", "gg_shared_with", "is_noise", "excluded_reason", "below_threshold",
-                "counted", "core", "brand", "source", "layer", "origin", "volume_avg", "gg_volume_avg", "nv_volume_avg"]
+                "counted", "core", "brand", "source", "layer", "origin", "volume_avg", "gg_volume_avg", "nv_volume_avg",
+                "volume_12m_avg"]
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore"); w.writeheader(); w.writerows(rows)
 
     tot, g, n = series(core)
     naive, _, _ = series([r for r in measured if in_core(r) and not r["is_noise"]
-                          and not ((r["volume_avg"] or 0) < thr and not r["is_seed"])], drop_shared_gg=False)
+                          and not ((r["volume_12m_avg"] or 0) < thr and not r["is_seed"])], drop_shared_gg=False)
     all_tot, _, _ = series(counted)
     last12, prev12 = comp[-12:], comp[-24:-12]
     s12 = sum(tot[m] for m in last12)
@@ -594,8 +611,8 @@ def cmd_build(a) -> int:
             agg[key] = agg.get(key, 0) + sum(contrib(r, m) for m in r["monthly"] if m["month"] in last12)
         return {k: round(v) for k, v in sorted(agg.items(), key=lambda x: -x[1])}
 
-    all_vol = sum((r["volume_avg"] or 0) for r in measured if in_core(r) and not r["is_noise"] and not r["is_variant"])
-    kept_vol = sum((r["volume_avg"] or 0) for r in core)
+    all_vol = sum((r["volume_12m_avg"] or 0) for r in measured if in_core(r) and not r["is_noise"] and not r["is_variant"])
+    kept_vol = sum((r["volume_12m_avg"] or 0) for r in core)
     by_layer = layer_share("layer")
     m14 = sum(v for k, v in by_layer.items() if k in CONTEXT_LAYERS)          # 헤드라인 밖 맥락 층만
     all12 = sum(all_tot[m] for m in last12)
@@ -632,8 +649,9 @@ def cmd_build(a) -> int:
                      "m1_m4_share_last12": round(m14 / all12, 4) if all12 else None,
                      "dedup_naive_last12": round(sum(naive[m] for m in last12)),
                      "dedup_removed_last12": round(sum(naive[m] for m in last12) - s12)},
-        "top_counted": [{"keyword": r["keyword"], "volume_avg": r["volume_avg"], "layer": layer_group(r["layer"]),
-                         "brand": r["brand"]} for r in sorted(core, key=lambda r: -(r["volume_avg"] or 0))[:30]],
+        "top_counted": [{"keyword": r["keyword"], "volume_avg": r["volume_avg"], "volume_12m_avg": r["volume_12m_avg"],
+                         "layer": layer_group(r["layer"]), "brand": r["brand"]}
+                        for r in sorted(core, key=lambda r: -(r["volume_12m_avg"] or 0))[:30]],
         "labels": {"monthly_total": "[실측] 합산 [파생]", "yoy": "[파생]", "seasonality_index": "[파생]",
                    "variant_rows": "[추정] 규칙 기반 판정", "excluded": "[가정] 앵커·노이즈 규칙"},
     }
@@ -1031,7 +1049,7 @@ def cmd_report(a) -> int:
         "connectors_line": f"keyword_info({k['measured']:,}개) · intent_finder · cluster_finder/keyword_list",
         "owner": "(작성)", "lede_html": "(작성)",
         "readiness": {"status": "(판정)", "limits": [
-            f"집계 {k['counted']:,}개 — 유니크 {k['unique']:,}개 중 노이즈·앵커 무관 {k['excluded_d5'] + k['noise_or_excluded']:,}개, 표기 변형 {k['variant_rows']:,}개, 월평균 {m['threshold']:g} 미만 {k['below_threshold']:,}개 제외",
+            f"집계 {k['counted']:,}개 — 유니크 {k['unique']:,}개 중 노이즈·앵커 무관 {k['excluded_d5'] + k['noise_or_excluded']:,}개, 표기 변형 {k['variant_rows']:,}개, 월평균(최근 12개월) {m['threshold']:g} 미만 {k['below_threshold']:,}개 제외",
             f"선별 후 남은 볼륨 비중 {c['screen_volume_share']:.0%}" if c["screen_volume_share"] is not None else "선별 커버리지 산출 불가",
             f"헤드라인은 시장·브랜드·재화 유형 층만 합산 — 문제·대체재 층(전체의 {c['m1_m4_share_last12']:.0%})은 맥락으로 따로 표기" if c["m1_m4_share_last12"] is not None else "",
             "검색은 관심 신호이며 판매·점유율이 아님"]},
@@ -1065,11 +1083,11 @@ def main() -> int:
         p.add_argument("--dict", action="append", default=[], help="분석별 추가 E0 사전 csv (run 폴더의 E0_*.csv 는 자동)")
         if name == "expand":
             p.add_argument("--cluster-top", type=int, help="구조 탐색 시드 수 (기본: 프리셋)")
-            p.add_argument("--min-seed-volume", type=float, default=1000, help="구조 탐색 대상 시드 최소 월평균")
+            p.add_argument("--min-seed-volume", type=float, default=1000, help="구조 탐색 대상 시드 최소 월평균(최근 12개월 · volume_total/12)")
         if name == "collect":
             p.add_argument("--include-excluded", action="store_true", help="제외 표시 키워드도 측정")
         if name == "build":
-            p.add_argument("--threshold", type=float, help="집계 최소 월평균(기본: 프리셋)")
+            p.add_argument("--threshold", type=float, help="집계 최소 월평균(최근 12개월 · volume_total/12 · 기본: 프리셋)")
             p.add_argument("--as-of", help="분석 기준월 YYYY-MM — 이 달부터 미완월로 뺀다(기본: 오늘)")
         if name == "report":
             p.add_argument("--out")

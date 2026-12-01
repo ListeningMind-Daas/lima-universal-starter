@@ -31,6 +31,12 @@ const width = () => graphView.clientWidth || 900;
 const height = () => graphView.clientHeight || 700;
 const tooltip = d3.select('#tooltip');
 
+// 검색량 기준 — prepare.py 가 _meta.volume_basis='12m'(월평균(최근 12개월) = volume_total/12)을 적는다. 기록 없는 옛 데이터의 node.volume 은 최근 3개월 평균(volume_avg)
+const VOL_BASIS_12M = ((CLUSTER_DATA._meta || {}).volume_basis === '12m');
+const VOL_LABEL = VOL_BASIS_12M ? '월평균(최근 12개월) 검색량' : '최근 3개월 평균 검색량';
+document.querySelectorAll('[data-vol-label]').forEach(el => { el.textContent = VOL_LABEL; });
+document.querySelectorAll('[data-vol-help]').forEach(el => { el.setAttribute('data-help-cond', VOL_LABEL + ' 큰 순'); });
+
 const seedSet = new Set(CLUSTER_DATA.seeds);
 const bridgeSet = new Set(CLUSTER_DATA.bridge_kws || []);
 const hubSet = new Set(CLUSTER_DATA.hub_keywords || []);

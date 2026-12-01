@@ -217,7 +217,8 @@ function openKeywordDetail(kwId) {
   sections.push(`
     <div class="detail-section">
       <h4>검색량</h4>
-      <div class="detail-metric-row"><span class="label">월평균 검색량</span><span class="value">${fmtNum(ads.volume_avg ?? n.volume)}</span></div>
+      <div class="detail-metric-row"><span class="label">${VOL_LABEL}</span><span class="value">${fmtNum(n.volume)}</span></div>
+      ${VOL_BASIS_12M && ads.volume_avg !== undefined ? `<div class="detail-metric-row"><span class="label">최근 3개월 평균 검색량</span><span class="value">${fmtNum(ads.volume_avg)}</span></div>` : ''}
       <div class="detail-metric-row"><span class="label">연간 총 검색량</span><span class="value">${fmtNum(ads.volume_total)}</span></div>
       <div class="detail-metric-row"><span class="label">3개월 트렌드</span><span class="value ${trendClass}">${fmtPct(volTrend)}</span></div>
       ${Array.isArray(monthly) && monthly.length > 1 ? `<div class="detail-spark">${buildTrendChart(monthly, 340, 130)}</div>` : ''}
@@ -231,7 +232,7 @@ function openKeywordDetail(kwId) {
     const total = gg + nv || 1;
     sections.push(`
       <div class="detail-section">
-        <h4>채널 분포 (월평균)</h4>
+        <h4>채널 분포 (최근 3개월 평균)</h4>
         <div class="detail-bar-row">
           <span class="bar-label">네이버</span>
           <div class="bar-track"><div class="bar-fill" style="width:${(nv/total*100).toFixed(1)}%; background:#a3d982;"></div></div>
@@ -299,7 +300,7 @@ function openKeywordDetail(kwId) {
       ['AI Overview', feats.f_ai_overview, true],
       ['추천스니펫', feats.f_featured_snippet, true],
       ['지식패널', feats.f_knowledge_panel, true],
-      ['일반 결과', feats.f_organic_results, false],
+      ['자연 검색 결과', feats.f_organic_results, false],
       ['광고 상단', feats.f_ads_top, false],
       ['광고 하단', feats.f_ads_bottom, false],
       ['이미지', feats.f_images, false],

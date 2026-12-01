@@ -12,7 +12,7 @@
 
 사용 (/openapi.json 은 공개·무과금):
   python3 spec.py show                       # 고정 사본 요약
-  python3 spec.py diff                       # 운영 명세와 고정 사본 비교 — 다르면 exit 1
+  python3 spec.py diff                       # 운영 명세와 고정 사본 비교 — 내용이 다르면 exit 1 (판 번호만 바뀌면 0)
   python3 spec.py pin [--date YYYY-MM-DD]    # 운영 명세를 받아 고정 사본을 다시 쓴다
   python3 spec.py pin --from 원본.json --date YYYY-MM-DD   # 저장해 둔 원본으로
 라이브러리:
@@ -202,6 +202,11 @@ def diff(old: dict, new: dict) -> list[str]:
     return out
 
 
+def substantive(changes: list[str]) -> list[str]:
+    """판 번호 줄을 뺀 차이 — 이것이 비어 있으면 내용은 같다."""
+    return [c for c in changes if not c.startswith("판 ")]
+
+
 # ───────────────────────── CLI
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -218,7 +223,11 @@ def main(argv=None) -> int:
             cs = " · ".join(f"{k}:{c['input_cost']}+{c['output_cost']}" for k, c in (e.get("costs") or {}).items()) or "단가 없음"
             print(f"  {e['method']:5} {path:32} {cs}")
         return 0
-    raw = json.loads(Path(a.src).read_text(encoding="utf8")) if a.src else fetch()
+    try:
+        raw = json.loads(Path(a.src).read_text(encoding="utf8")) if a.src else fetch()
+    except Exception as e:   # noqa: BLE001 — 받지 못한 것은 '차이'(1)가 아니라 '비교 실패'(2)다
+        print(f"운영 명세를 받지 못했다 — {type(e).__name__}: {e}", file=sys.stderr)
+        return 2
     if a.cmd == "pin":
         prev = load("pinned")
         if prev["info"]["version"] != raw["info"]["version"]:
@@ -232,6 +241,11 @@ def main(argv=None) -> int:
     changes = diff(old, new)
     if not changes:
         print(f"차이 없음 — 운영 {new['info']['version']} = 고정 사본 ({old['pinned_at']})")
+        return 0
+    if not substantive(changes):
+        # 판 번호만 — 경로·파라미터·필수·단가가 같다. 실패로 알리지 않는다
+        print(f"판 번호만 바뀌었다 — 운영 {new['info']['version']} · 고정 사본 {old['info']['version']} ({old['pinned_at']}) · "
+              "경로·파라미터·필수·단가 같음 (다음 pin 때 판 번호가 따라온다)")
         return 0
     print(f"운영 명세가 고정 사본({old['info']['version']} · {old['pinned_at']})과 다르다 — 래퍼·커넥터 문서·고정 사본을 갱신한다")
     for c in changes:
