@@ -48,8 +48,8 @@
 ## §3. 크레딧 규율 — 원장·단가·용어
 
 - 호출 1건 비용 = 응답 `cost_detail.total_cost`. **이번 분석 소진** = 호출별 `total_cost` 합산(`[실측]`).
-- `used_credits` = **월간 누적 사용량**(당월 리셋). 잔여량이 아니다 — "남은 크레딧/잔고"로 제시 금지,
-  "계정 누적" 표기도 금지("월간 누적"으로).
+- `used_credits` = API 키 하나의 **월간 누적 사용량**(당월 리셋 · 잔여량 아님). 같은 키의 다른 사용이 섞이므로
+  리포트 · 예시 · 응답 요약에 값을 싣지 않는다. 호출 총량은 `total_cost` 합산으로만 쓴다.
 - **단가는 여기 적지 않는다.** 근거 순서 — ① 공개 API 문서 https://listeningmind-data-api.ascentlab.io/
   ② `lima-agents/references/daas-api-overview.md` §크레딧 참고(스냅샷) ③ 응답 `cost_detail.total_cost`(실제 청구).
   셋이 어긋나면 **API 문서가 이긴다.** 예산은 `scripts/credit_estimate.py`로 먼저 낸다.

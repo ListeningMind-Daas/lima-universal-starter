@@ -31,7 +31,7 @@
   },
   "used_credits": {
    "type": "integer",
-   "description": "마지막 응답의 used_credits — 월간 누적(잔여 아님)"
+   "description": "쓰지 않음 · 렌더러가 표시하지 않는다(API 키 하나의 월간 누적이라 리포트에 싣지 않는다). 옛 labels 호환용으로만 남긴 칸"
   },
   "lede": {
    "type": "string",

@@ -737,7 +737,7 @@ def credit_ledger_block(workdir) -> str:
         f'<tr><td><b>합계</b></td><td style="text-align:right">{sum(calls.values()):,}</td>'
         f'<td style="text-align:right"><b>{total:,}</b></td><td style="text-align:right">100%</td></tr></table></div>'
         f'<p class="note">raw/ 응답의 cost_detail.total_cost 전수 합산 — 이 원장과 저장된 원자료가 1:1이므로 재계산할 때의 비용 기준이다. '
-        f'manifest calls 기록과 차이가 나면 원장이 우선한다{arch_note}. used_credits는 당월 누적 사용량이며 잔여량이 아니다.</p>')
+        f'manifest calls 기록과 차이가 나면 원장이 우선한다{arch_note}.</p>')
 
 
 def provenance_block(HG: dict, labels: dict) -> str:
@@ -1122,7 +1122,7 @@ def build(run: Path, labels: dict, brand_map_path: Path | None) -> tuple[str, li
     credits = (f'ListeningMind DaaS keyword_info · path_finder, gl={gl}, 조회 {MF.get("run_id", "")[-13:]}. 엔진 run {spent:,} = {cl(calls)}'
                + (f' / 보강 실측 {tspent:,} = {cl(topup_calls)}' if topup_calls else "")
                + f'. <b>이번 분석 소진 합계 {spent + tspent:,}크레딧</b>' + (f'(예산 {MF["credits"]["budget"]:,})' if (MF.get("credits") or {}).get("budget") else "")
-               + (f' · 월간 누적 {labels["used_credits"]:,}(당월 누적 사용량이며 잔여량 아님).' if labels.get("used_credits") else "."))
+               + ".")  # used_credits(API 키 하나의 월간 누적)는 labels 에 있어도 싣지 않는다
     gates = " · ".join(f'[{g["gate"]} {g["verdict"]}] {g["name"]} — {g["detail"]}' for g in MF.get("gates") or []) or "기록 없음"
     if facets: gates += f" · 패싯 분리 {len(facets)}건({', '.join(sorted(facets))})"
     if any(h["journey"] is None for h in hubs): gates += " · 여정 미실측 허브 회색 표기"

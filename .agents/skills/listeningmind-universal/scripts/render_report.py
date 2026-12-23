@@ -31,8 +31,8 @@ decision{hint, sub, cep[], nano[], kbf[], constraint[], avoidance[], rtb[], hold
 intent_mix{sub, rows[{name, share, query}], note_html}                — 카테고리 리포트
 journey{n, sub, stages[{name, query, flow}], note_html}
 backlog{hint, owner_suffix, now[], watch[], risk[]} — 항목 {title, scale:"L|M|S", evidence, action, veil}
-footer{method_html, credits_total, credits_breakdown, used_credits, guardrails[], gaps_html}
-provenance{calls[{id, step, at, tool, params, purpose, returned, cost, raw, status, reused_from}], estimate, monthly_used}
+footer{method_html, credits_total, credits_breakdown, guardrails[], gaps_html}
+provenance{calls[{id, step, at, tool, params, purpose, returned, cost, raw, status, reused_from}], estimate}
    — 생략하면 --run 분석 폴더의 ledger.json(수집 원장)과 plan.json(견적)에서 만든다.
      리포트 끝에 «호출 순서 · 호출 로그 · 비용 보고서»를 붙이고, HTML 옆에 <이름>.calls.csv · <이름>.cost.json 을 쓴다.
      footer.credits_total 이 원장 합계와 다르면 경고한다(원장이 정본).
@@ -223,10 +223,6 @@ def load_provenance(data: dict, run) -> tuple[dict, list[str]]:
             est = (json.loads(plan.read_text(encoding="utf8")).get("estimate") or {}).get("total_range")
             if est:
                 pv["estimate"] = est
-    if "monthly_used" not in pv:
-        mu = (data.get("footer") or {}).get("used_credits")
-        if isinstance(mu, (int, float)) or (isinstance(mu, str) and re.fullmatch(r"[\d,]+", mu or "")):
-            pv["monthly_used"] = int(str(mu).replace(",", ""))
     if not pv.get("calls"):
         warns.append("호출 기록 없음 — --run 으로 분석 폴더(ledger.json)를 주거나 data.provenance.calls 를 넣을 것. "
                      "리포트에 «호출 기록 없음»이 표시된다")
@@ -251,7 +247,7 @@ def cost_summary(pv: dict) -> dict:
             b["cost"] += c.get("cost") or 0
     return {"total": sum(c.get("cost") or 0 for c in calls), "calls": len(calls),
             "reused": sum(1 for c in calls if c.get("reused_from")), "by_tool": by_tool, "by_step": by_step,
-            "estimate": pv.get("estimate"), "monthly_used": pv.get("monthly_used"), "source": pv.get("source", "data.provenance")}
+            "estimate": pv.get("estimate"), "source": pv.get("source", "data.provenance")}
 
 
 def _n(v):
@@ -288,8 +284,7 @@ def provenance_html(pv: dict) -> str:
             f'<h3 id="cost">크레딧 사용 요약</h3><table><tbody>'
             f'<tr><th>이번 리포트에 쓴 크레딧</th><td><b>{cs["total"]:,} 크레딧</b> — 데이터 요청 {cs["calls"]}건의 합(응답 cost_detail 합산)</td></tr>'
             f'<tr><th>이전에 저장해 둔 데이터를 재사용한 요청 수</th><td>{cs["reused"]}건</td></tr>'
-            f'<tr><th>견적</th><td>{est_txt}</td></tr>'
-            f'<tr><th>이번 달 계정 누적 사용량(잔여 아님)</th><td>{_n(cs["monthly_used"])}</td></tr></tbody></table>'
+            f'<tr><th>견적</th><td>{est_txt}</td></tr></tbody></table>'
             + bucket("도구", cs["by_tool"]) + bucket("단계", cs["by_step"]) + "</div>")
 
 
@@ -360,7 +355,7 @@ def render(data: dict, provenance: dict | None = None) -> tuple[str, list[str]]:
         "BACKLOG_OWNER_SUFFIX": esc(f" — {b['owner_suffix']}" if b.get("owner_suffix") else ""), "BACKLOG_HINT": esc(b.get("hint", "수행 잡")),
         "BACKLOG_ROWS_HTML": backlog_rows(b),
         "METHOD_HTML": ft.get("method_html", ""), "CREDITS_TOTAL": esc(credits_total),
-        "CREDITS_BREAKDOWN": esc(credits_breakdown), "USED_CREDITS": esc(ft.get("used_credits", "—")),
+        "CREDITS_BREAKDOWN": esc(credits_breakdown),
         "GUARDRAILS_HTML": guard_html, "GAPS_HTML": ft.get("gaps_html", "—"),
         "PROVENANCE_HTML": provenance_html(pv),
     }
@@ -448,6 +443,8 @@ def main():
     if a.schema or not a.data:
         print(SCHEMA); return
     data = json.loads(Path(a.data).read_text(encoding="utf8"))
+    # 응답의 used_credits 는 API 키 하나의 월간 누적이라 리포트에 싣지 않는다. 옛 입력에 있어도 버린다
+    (data.get("footer") or {}).pop("used_credits", None)
     banner = _gate_banner(a.run, a.allow_ungated)          # 미통과면 여기서 중단
     banner += _number_check(data, a.run, a.allow_unverified_numbers)
     pv, pv_warn = load_provenance(data, a.run)

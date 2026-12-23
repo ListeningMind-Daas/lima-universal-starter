@@ -63,4 +63,4 @@ python3 scripts/seed_check.py --gl kr --anchor "전기자전거,전동자전거,
 ## 8. 산출·보관
 
 - 텍스트: `output-patterns.md` §1 구조. HTML: `render_report.py data.json → 90_Output/<대상>-리포트-<날짜>.html`.
-- 응답 끝: 크레딧 실측(소진·월간 누적) · 다음 조사 추천(강한 추천 1 + 대안 2) · 추가 호출 없이 답할 수 있는 범위.
+- 응답 끝: 크레딧 실측(이번 분석 소진 = `total_cost` 합산) · 다음 조사 추천(강한 추천 1 + 대안 2) · 추가 호출 없이 답할 수 있는 범위.

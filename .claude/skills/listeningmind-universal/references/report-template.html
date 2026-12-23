@@ -13,7 +13,7 @@
   - 분석 단위: 세그먼트(기본) = trend → sov → decision → journey → backlog / 카테고리 = trend → tam → sov(Generic 분리) → intent_mix → backlog
   - 헤딩: "친화적 한국어 명사구 + (표준 용어)" 병기. 실행 주체·특기 부제는 "— " 뒤에.
   - 수치마다 MEASURED/DERIVED 배지. SoV는 "검색량 기준 근사". 가정은 본문에 "(가정)".
-  - 크레딧: 이번 분석 소진(total_cost 합산) + 월간 누적(used_credits — 잔여 아님). "계정 누적" 표기 금지.
+  - 크레딧: 이번 분석 소진(total_cost 합산). 응답의 used_credits(API 키 하나의 월간 누적)는 싣지 않는다.
   - 완성 파일은 90_Output/대상-유형-YYYY-MM-DD.html → Artifact 게시.
 -->
 <meta charset="utf-8">
@@ -234,7 +234,7 @@ tr.group.g-risk td{color:var(--s-2);}
 
   <!-- ═══ 푸터 (항상 — 방법·크레딧 + 가드레일) ═══ -->
   <div class="foot">
-    <b>방법·한계</b> — {{METHOD_HTML}} 크레딧 실측: 이번 분석 소진 <b>{{CREDITS_TOTAL}}</b> ({{CREDITS_BREAKDOWN}}) · 월간 누적 {{USED_CREDITS}} (당월 누적 사용량 · 잔여 아님).<br><br>
+    <b>방법·한계</b> — {{METHOD_HTML}} 크레딧 실측: 이번 분석 소진 <b>{{CREDITS_TOTAL}}</b> ({{CREDITS_BREAKDOWN}}).<br><br>
     <b>가드레일</b> — {{GUARDRAILS_HTML}}<br><br>
     <b>데이터 사양·공백</b> — {{GAPS_HTML}}
   </div>

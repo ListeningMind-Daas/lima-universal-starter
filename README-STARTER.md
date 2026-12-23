@@ -1,4 +1,4 @@
-# lima-universal 스타터 패키지 v1.5.2
+# lima-universal 스타터 패키지 v1.5.3
 
 ListeningMind DaaS 검색 행동 데이터 기반 **마켓 인텔리전스 에이전트 워크스페이스**입니다.
 산업 무관 표준 스킬(listeningmind-universal)과 오케스트레이터(lima-agents)로 구성되어
@@ -103,6 +103,13 @@ python3 ../lima-agents/scripts/check_lexicon.py file ../../../99_Scratch/sample.
 
 ## 변경 이력
 
+- **v1.5.3 (2026-12-23)** — 리포트에서 월간 누적 사용량 표시 제거
+  - **리포트 · 예시 · CEP 리포트에 `used_credits`를 싣지 않는다** — `used_credits`는 API 키 하나의 월간 누적이라 같은 키의 다른 사용이 섞인다.
+    리포트 푸터 · 호출 기록 표 · CEP 리포트 · 예시 리포트에서 월간 누적 칸을 뺐고, 크레딧은 이번 분석 소진(호출별 `cost_detail.total_cost` 합산)만 적는다.
+    옛 입력 파일에 `footer.used_credits`가 남아 있어도 렌더러가 버린다. CEP 리포트 입력 형식(`schema.json`)의 `used_credits` 칸은 옛 파일이 그대로 읽히도록 남기고 «쓰지 않음»으로 적었다
+  - **안내 문서를 같은 기준으로** — `SKILL.md` · 공통 코어 · 가드레일 · 작업 순서 · 출력 패턴 · 운영 모니터링 · 이 폴더의 `CLAUDE.md` · `AGENTS.md`
+  - **Gemini Enterprise 판** — 도구 결과가 월간 누적을 모델에 넘기지 않는다(Cloud Logging 사용 기록에는 그대로 남는다)
+  - 키 등록 확인(`setup_key.py`)은 키가 작동하는지 보는 단계라 월간 누적을 계속 보여 준다
 - **v1.5.2 (2026-12-01)** — 검색량 월평균 기준 수정 · 리포트 색 · 명세 비교 종료 코드
   - **검색량 월평균을 최근 12개월 기준으로** — 클러스터 탐색기 · B-1 세그먼트 리포트 · 수요 수집(`collect_demand.py`)이 순위 · 합 · 문턱에
     `ads_metrics.volume_avg`(최근 3개월 평균)를 쓰던 것을 `volume_total`(최근 12개월 합) ÷ 12로 바꿨다. 3개월 평균은 측정 시점에 따라
@@ -208,4 +215,4 @@ python3 ../lima-agents/scripts/check_lexicon.py file ../../../99_Scratch/sample.
   ③ 워크스페이스 골격(00_Context 온보딩 · 90_Output · 99_Scratch) + 운영 규칙 정본(CLAUDE.md)
 
 ---
-v1.5.2 · Ascent AI · 문의: ListeningMind DaaS 담당자
+v1.5.3 · Ascent AI · 문의: ListeningMind DaaS 담당자

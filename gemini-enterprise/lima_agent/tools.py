@@ -119,8 +119,8 @@ def _record(tc, tool: str, estimate: int, resp: dict) -> dict:
     st[_LEDGER] = ledger
     _log(tc, tool=tool, estimate_max=estimate, cost=cost, used_credits=resp.get("used_credits"))
     return {"cost": cost, "session_spent": st[_SPENT], "session_budget": _budget(tc),
-            "used_credits_month": resp.get("used_credits"),
-            "note": "cost = 이번 호출 실소비 · used_credits_month = 당월 누적 사용량(잔여량 아님)"}
+            # used_credits(API 키 하나의 월간 누적)는 사용 기록에만 남기고 모델에 넘기지 않는다 — 답 · 리포트에 싣지 않는다
+            "note": "cost = 이번 호출 실소비 · session_spent = 이번 대화 소진 합계(total_cost 합)"}
 
 
 def _call(tc, tool: str, estimate: int, what: str, confirm: bool, fn) -> tuple[dict | None, dict]:
@@ -389,7 +389,7 @@ async def render_report(data: dict, tool_context=None) -> dict:
     """리포트 데이터(JSON)를 표준 HTML 리포트로 렌더하고 세션 아티팩트로 저장한다(0크레딧).
 
     data 키는 read_reference("listeningmind-universal", "references/output-patterns.md")와 렌더러 스키마를 따른다:
-    title, owner(필수), kpis, trend, sov, decision, journey, backlog, footer{credits_total, used_credits, guardrails} …
+    title, owner(필수), kpis, trend, sov, decision, journey, backlog, footer{credits_total, guardrails} …
     문구 속 숫자가 계산값과 다르거나 업무 사용자가 못 읽는 작업 용어가 남으면 렌더가 멈춘다 — 메시지대로 고쳐 다시 부른다.
     제목·문장 검토 기록이 없으므로 결과는 '초안' 배너가 붙는다.
     """

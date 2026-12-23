@@ -165,7 +165,7 @@ AskUserQuestion으로 다음 6문항을 확인 후 `about-me.md`를 생성·갱�
 - **크레딧 단가 (실측)**: cluster_finder `150 + 반환 고유 키워드 수×50`(관계 수가 아님) / keyword_info `all` 10·`ads_metrics`·`ads_info` 1 per kw / intent_finder `30 + 반환키워드×2` / serp `10`(키워드당·출력 무과금 — API v1.0.29 · 2026-11-27. 2026-08-28~11-26 은 `30`) · serp/live(실시간 수집) `30` · keyword_info/status 무료 / **path_finder `50 + 경로 내 고유 키워드×40`**(경로 수가 아님 — 커넥터 중 크레딧이 가장 많이 든다, 여정이 판단에 필요할 때만 호출하고 limit으로 통제) / trend_finder `50 + 반환 이슈×2`(빈 결과는 과금 0 · limit으로 통제) / `*/keyword_list` 계열 `30 + 반환키워드×2`
 - **시드 검증 (본 실측 전 필수)**: cluster_finder·path_finder를 쓰기 전에 `listeningmind-universal/scripts/seed_check.py`로 시드 오염을 거른다 (시드당 약 100~230크레딧 — 반환 수 비례 · 규칙: `listeningmind-universal/references/seed-verification.md`). 오염된 시드의 하류 실측은 전량 폐기 대상
 - **Bash 호출**: `curl`, `python3`로 API 직접 호출 후 로컬에서 JSON 가공 (스킬별 references 참고)
-- **크레딧 용어 (혼동 금지)**: 호출 1건의 비용 = 응답 `cost_detail.total_cost` / `used_credits` = **월간 누적 사용량**(해당 월 리셋, 잔여량 아님). 리포트의 "이번 분석 소진"은 `total_cost` 합산, "누적"은 반드시 "월간 누적"으로 표기
+- **크레딧 용어 (혼동 금지)**: 호출 1건의 비용 = 응답 `cost_detail.total_cost` / `used_credits` = **월간 누적 사용량**(해당 월 리셋, 잔여량 아님). 리포트의 "이번 분석 소진"은 `total_cost` 합산이고, `used_credits`는 같은 키의 다른 사용이 섞이므로 리포트에 싣지 않는다
 
 ---
 
@@ -216,7 +216,7 @@ lima-universal-starter/
 
 - **범용 가드레일 강제** (`listeningmind-universal/references/guardrails.md`): 검색은 관심 신호(판매·계약·방문 아님) · SoV는 "검색량 기준 근사" · null은 결측(0 아님) · 인과 단정 금지(상관·동향) · 임의 등급 금지 · 집계 데이터만(민감 개인 속성 추정 금지)
 - **규제 도메인 추가 규칙**: 의료·금융·식품 효능·화장품 효능 등을 건드리면 guardrails §3의 도메인별 추가 규칙을 푸터에 그대로 삽입 (권유·단정 금지, 수치는 공시·공식 출처만, 카피는 "심의·준법검토 전 초안" 표기)
-- API 호출 후 **크레딧 실측**(이번 소진 + 월간 누적)을 응답에 포함
+- API 호출 후 **크레딧 실측**(이번 분석 소진 = 호출별 `total_cost` 합산)을 응답에 포함 · 응답의 `used_credits`(API 키 하나의 월간 누적)는 리포트 · 응답 요약에 싣지 않는다
 - **분석 건별 게이트 기록**: 분석마다 `lima-agents/scripts/run_gate.py`로 분석 폴더에 `gates.json`을 남긴다(CEP Finder는
   엔진이 자동 생성). 렌더러는 렌더 전 게이트(예산·정본·수집·준비도·테스트) 미통과면 멈추고, 외부 전달 전에는
   출처 라벨 확인(`attest --gate labels`)·규칙 회수(`rules`)를 기록한다 — `status --stage publish` 0. 계약: `lima-agents/references/run-gates.md`

@@ -5,7 +5,7 @@
 deck.json 키: meta{title,eyebrow,scope_line,connectors_line,owner,lede_html,readiness{status,limits[]},kpis[{label,value,desc}]}
   cards[{n,title,type(상황형|전이형|시즌형|상태형),status,scale,who,why,what,ev[[k,v,t]],anchor[[k,v,t]],demo{m,a20,a30,a40,a50}|null,journey,imp,
          ni[],kbf[[text,실측|파생|없음]],cst}]  kbf_cols[]  matrix{n:[cell...]}  absent[[family,probe,verdict]]
-  cross[{title,items[],hold:bool}]  footer{method_html,credits_total,credits_breakdown,used_credits,guardrails[],gaps_html}
+  cross[{title,items[],hold:bool}]  footer{method_html,credits_total,credits_breakdown,guardrails[],gaps_html}
 규율: 차트 inline SVG · 수치마다 MEASURED/DERIVED · 셸 직접 주입 금지(이 스크립트만) · 가정·없음은 숨기지 않는다.
 """
 import argparse, html, json, re, sys
@@ -121,7 +121,7 @@ def render(d):
   {"".join(card(c) for c in cards)}
   {absent_card}
   {cross_card}
-  <div class="foot"><b>방법·한계</b> — {ft.get("method_html", "")} 크레딧 실측: 이번 분석 소진 <b>{E(ft.get("credits_total", "—"))}</b> ({E(ft.get("credits_breakdown", ""))}) · 월간 누적 {E(ft.get("used_credits", "—"))} (당월 누적 사용량 · 잔여 아님).<br><br>
+  <div class="foot"><b>방법·한계</b> — {ft.get("method_html", "")} 크레딧 실측: 이번 분석 소진 <b>{E(ft.get("credits_total", "—"))}</b> ({E(ft.get("credits_breakdown", ""))}).<br><br>
     <b>가드레일</b> — {guard}<br><br><b>데이터 사양·공백</b> — {ft.get("gaps_html", "—")}</div>
 </div>
 '''

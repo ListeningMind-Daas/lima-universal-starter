@@ -46,7 +46,7 @@
     "watch": [{"title": "모토벨로 상승", "scale": "M", "evidence": "3개월 추세 ▲11% · 모델 쿼리 증가 [실측]", "action": "신모델 출시 동반 여부 확인 후 경쟁 대응"}],
     "risk": [{"title": "배터리 안전 우려", "scale": "M", "evidence": "\"배터리 화재\" 1,900/월 · 여정 이탈 18% [실측]", "action": "KC 인증·셀 제조사 명시 콘텐츠로 검증 관문 대응", "veil": "⚠ 안전 관련 수치·사고 이력은 공식 발표만 인용"}]},
   "footer": {"method_html": "ListeningMind DaaS keyword_info·intent_finder·cluster_finder·path_finder, gl=kr, 조회 2026-08-22.",
-    "credits_total": "(샘플)", "credits_breakdown": "keyword_info 4,120 · intent_finder 690 · cluster_finder 59,150 · path_finder 6,850 — 가상", "used_credits": "(샘플)",
+    "credits_total": "(샘플)", "credits_breakdown": "keyword_info 4,120 · intent_finder 690 · cluster_finder 59,150 · path_finder 6,850 — 가상",
     "guardrails": ["검색은 관심 신호이며 실제 판매·계약·방문이 아님", "브랜드 점유는 검색량 기준 근사", "이벤트·시즌과 검색 변화의 인과는 단정하지 않고 동향으로 서술", "집계 검색 데이터만 사용 — 개인 추적·민감 속성 추정 없음", "모든 수치는 실측/파생/가정/없음 라벨로 구분", "안전·인증·보조금 수치는 공식 출처만 인용"],
     "gaps_html": "성·연령 인구통계는 gl=kr 전용 사양(본 리포트 포함) · 오프라인 매장 방문·시승은 검색에 잡히지 않음."}
 }

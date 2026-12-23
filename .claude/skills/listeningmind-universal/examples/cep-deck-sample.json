@@ -109,7 +109,6 @@
     "method_html": "가상 샘플 — 실제 분석에서는 기준 검색어 검증(seed_check.py) → 캔버싱 프로브 → 여정 실측 → 캔버스 완주 후 부재 판정 순서를 따른다.",
     "credits_total": "0",
     "credits_breakdown": "샘플 — API 호출 없음",
-    "used_credits": "—",
     "guardrails": [
       "검색은 관심 신호이며 실제 판매·계약·방문이 아님",
       "브랜드 점유는 검색량 기준 근사",

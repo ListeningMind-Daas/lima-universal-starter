@@ -2,7 +2,7 @@
 name: listeningmind-universal
 description: Industry-agnostic ListeningMind (리스닝마인드) search-behavior analysis skill — the standard base that industry or customer-specific overlays sit on. Use it whenever a user asks a market, category, brand, product-planning, audience, content, search-journey, or go-to-market question in any industry — e.g. laptops/IT devices, fashion, travel, education, SaaS, pet, furniture, automotive, HR/recruiting, B2B, services — or when the industry is unspecified ("○○ 시장 분석해줘", "○○ 수요 추이", "○○ 브랜드 검색 점유", "○○ 검색 여정", "○○ CEP 찾아줘", "○○ 콘텐츠 기회", "지금 진입해도 되나"). Routes every request into the standard 7 jobs (수요·트렌드 / 니즈·구매요인 CEP·KBF / 검색여정 CDJ / 경쟁·브랜드 SoV / 콘텐츠·기회 / 세분화·타겟팅 / 종합·진입) and runs the 4-layer package — ① question frames ② interpretation dictionary (seed verification, entity/noise dictionary) ③ expression discipline (measured/derived/assumption/missing labels, credit ledger, monthly-grain caveats) ④ execution pipeline (keyword_info · intent_finder · cluster_finder · path_finder · serp, readiness gate, script-rendered HTML report, monthly monitoring). Also the starting point for building an industry or customer-specific overlay (read references/vertical-overlay-guide.md).
 metadata:
-  build: v1.5.2
+  build: v1.5.3
 ---
 
 # ListeningMind Universal — 범용 검색 행동 분석 스킬 (표준 베이스)
@@ -63,7 +63,7 @@ metadata:
     `scripts/render_report.py <data.json> --run <분석 폴더>`로 렌더한다
     `--run`을 주면 data.json 문구의 숫자를 그 분석 폴더 원자료·core 계산값과 대조한다 — 게이트 기록이 있는 run은 미통과 시 중단, 초안은 `--allow-unverified-numbers`(배너).
     렌더 직전에 분석 작업 용어(질의·관계망·허브 등)를 업무 용어로 바꾸고, 다시 써야 하는 용어가 남으면 멈춘다(`lima-agents/references/lexicon-gate.md` §6 · 초안 `--allow-jargon`).(셸/sed/f-string 직접 주입 금지 — 개행이 `\n` 리터럴로
-    깨진다). 크레딧 실측(이번 분석 소진 + 월간 누적)을 응답에 포함하고, 결과물은 `90_Output/`에 저장한다.
+    깨진다). 크레딧 실측(이번 분석 소진 = 호출별 `total_cost` 합산)을 응답에 포함하고, 결과물은 `90_Output/`에 저장한다.
     **게이트 기록** — 분석 폴더에 `lima-agents/scripts/run_gate.py init·check`로 게이트를 남긴다. 렌더 전 게이트
     (예산·정본·수집·준비도·테스트)가 미통과면 렌더러가 멈춘다(`lima-agents/references/run-gates.md`).
     이 스킬의 사전은 분석마다 채우는 틀이라 품목이 비어 있으면 **'결정 필요'**가 나온다 — 실패가 아니다.
@@ -144,7 +144,7 @@ metadata:
 
 - [ ] 버티컬 라우팅 확인 · 실행 주체 확정 · 분석 단위(카테고리/세그먼트) 판정
 - [ ] 시드 검증 통과(`seed_check.py`) 후에만 cluster/path 호출 · 판정을 `dictionary/seed_registry.csv`에 기록
-- [ ] 예상 크레딧 고지 → 호출 → 원장 합산(`total_cost`) · 월간 누적(`used_credits`)은 잔여가 아님
+- [ ] 예상 크레딧 고지 → 호출 → 원장 합산(`total_cost`) · 응답의 `used_credits`(API 키 하나의 월간 누적)는 리포트 · 응답 요약에 싣지 않음
 - [ ] 준비도 배너에 데이터 사양·제약 명시 · 수치마다 라벨
 - [ ] HTML은 `render_report.py`로만 · `grep -c '\\n'`이 0에 가까운지 확인 · `90_Output/` 저장 후 Artifact
 - [ ] 다음 조사 추천(강한 추천 1 + 대안) · 추가 호출 없이 답할 수 있는 범위 고지

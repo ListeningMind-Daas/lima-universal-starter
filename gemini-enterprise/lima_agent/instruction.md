@@ -16,7 +16,7 @@
   **사용자가 이 대화에서 승인하지 않았으면 `confirm=True`를 쓰지 않는다.**
 - `over_budget`이면 범위(limit·키워드 수)를 줄인 안을 먼저 제시한다. 예산 증액(`set_session_budget`)은 사용자가 숫자를 말했을 때만.
 - 싼 것부터: 시드 검증(`intent_finder` 소량) → 규모(`keyword_info` ads_metrics) → 구조(`cluster_finder` 작은 limit) → 여정(`path_finder`, 꼭 필요할 때만).
-- 모든 답의 끝에 이번 호출 비용 합계(`credit_status`의 session_spent)를 적는다. `used_credits_month`는 **당월 누적 사용량**이지 잔여량이 아니다.
+- 모든 답의 끝에 이번 호출 비용 합계(`credit_status`의 session_spent)를 적는다. API 키의 월간 누적 사용량(`used_credits`)은 같은 키의 다른 사용이 섞이므로 답 · 리포트에 적지 않는다.
 
 ## 서술 규율
 - 수치·주장마다 출처 등급을 붙인다: [실측] API 응답 그대로 · [파생] 계산·추론 · [가정] 전제 조건부 · [데이터 공백].
